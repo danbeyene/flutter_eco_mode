@@ -1,6 +1,7 @@
 
 package sncf.connect.tech.flutter_eco_mode
 
+import android.app.ActivityManager
 import android.content.Context
 import android.os.Build
 import android.os.Environment
@@ -21,9 +22,16 @@ class FlutterEcoModePlugin : FlutterPlugin, EcoModeApi {
     }
 
     // USED: Total memory is used by DevicePerformance
+    // Uses ActivityManager.MemoryInfo.totalMem to get actual physical RAM.
+    // Runtime.getRuntime().totalMemory() only returns the current JVM heap size
+    // (~30-60MB on fresh start), NOT the device's physical RAM.
     override fun getTotalMemory(): Long {
-        return Runtime.getRuntime().totalMemory()
+        val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        val memInfo = ActivityManager.MemoryInfo()
+        activityManager.getMemoryInfo(memInfo)
+        return memInfo.totalMem
     }
+
 
     // USED: getEcoScore is used internally by getDeviceRange
     override fun getEcoScore(): Double {
