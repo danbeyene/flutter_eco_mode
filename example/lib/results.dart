@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_eco_mode/flutter_eco_mode.dart';
 
 class ResultLine {
   final String label;
   final Color? labelColor;
   final Color? valueColor;
-  final Future Function() future;
-  final Stream Function()? stream;
+  final Future<Object?> Function() future;
+  final Stream<Object?> Function()? stream;
 
   const ResultLine({
     required this.label,
@@ -71,8 +70,8 @@ class _ResultTitle extends StatelessWidget {
 }
 
 class _Result extends StatefulWidget {
-  final Future Function() future;
-  final Stream Function()? stream;
+  final Future<Object?> Function() future;
+  final Stream<Object?> Function()? stream;
   final Color? valueColor;
 
   const _Result({
@@ -86,27 +85,28 @@ class _Result extends StatefulWidget {
 }
 
 class _ResultState extends State<_Result> {
-  late Future _future;
-  late Stream _stream;
+  late Future<Object?> _future;
+  Stream<Object?>? _stream;
 
   @override
   void initState() {
     super.initState();
     _future = widget.future.call();
+    _stream = widget.stream?.call();
   }
 
   @override
   Widget build(BuildContext context) {
     return _ResultDecoration(
-      widget.stream != null
-          ? StreamBuilder(
+      _stream != null
+          ? StreamBuilder<Object?>(
               stream: _stream,
               builder: (_, snapshot) => _ResultAsync(
                 snapshot,
                 color: widget.valueColor,
               ),
             )
-          : FutureBuilder(
+          : FutureBuilder<Object?>(
               future: _future,
               builder: (_, snapshot) => _ResultAsync(
                 snapshot,

@@ -6,7 +6,7 @@ public class FlutterEcoModePlugin: NSObject, FlutterPlugin, EcoModeApi {
     // USED: getEcoScore is used internally by getDeviceRange
     func getEcoScore() throws -> Double? {
         //TODO vérifier l'OS, si en dessous de iphone 8 score --
-        let nbrParams = 3
+        let nbrParams = 3.0
         var score = nbrParams
         
         let totalMemory = try getTotalMemory()
@@ -17,7 +17,7 @@ public class FlutterEcoModePlugin: NSObject, FlutterPlugin, EcoModeApi {
         if (processorcount <= 2) {  score = score - 1 }
         if (totalStorage <= 16_000_000_000) {  score = score - 1 }
             
-        return Double(score / nbrParams)
+        return score / nbrParams
     }
     
     // UNUSED: Event channel names not used by DevicePerformance

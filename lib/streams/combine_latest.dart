@@ -110,19 +110,27 @@ class CombineLatestStream<T, R> extends StreamView<R> {
     R Function(List<T> values) combiner,
   ) {
     final controller = StreamController<R>(sync: true);
-    late List<StreamSubscription<T>> subscriptions;
+    List<StreamSubscription<T>> subscriptions = const [];
     List<T?>? values;
 
     controller.onListen = () {
       var triggered = 0, completed = 0;
 
+      final streamList = streams.toList(growable: false);
+      if (streamList.isEmpty) {
+        controller.close();
+        return;
+      }
+
+      values = List<T?>.filled(streamList.length, null);
+
       void onDone() {
-        if (++completed == subscriptions.length) {
+        if (++completed == streamList.length) {
           controller.close();
         }
       }
 
-      subscriptions = streams.mapIndexed((index, stream) {
+      subscriptions = streamList.mapIndexed((index, stream) {
         var hasFirstEvent = false;
 
         return stream.listen(
@@ -138,7 +146,7 @@ class CombineLatestStream<T, R> extends StreamView<R> {
               triggered++;
             }
 
-            if (triggered == subscriptions.length) {
+            if (triggered == streamList.length) {
               final R combined;
               try {
                 combined = combiner(List<T>.unmodifiable(values!));
@@ -153,11 +161,6 @@ class CombineLatestStream<T, R> extends StreamView<R> {
           onDone: onDone,
         );
       }).toList(growable: false);
-      if (subscriptions.isEmpty) {
-        controller.close();
-      } else {
-        values = List<T?>.filled(subscriptions.length, null);
-      }
     };
     controller.onPause = () => subscriptions.pauseAll();
     controller.onResume = () => subscriptions.resumeAll();

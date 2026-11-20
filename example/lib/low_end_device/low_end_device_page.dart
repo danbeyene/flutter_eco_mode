@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_eco_mode/flutter_eco_mode.dart';
-import 'package:flutter_eco_mode/flutter_eco_mode_platform_interface.dart';
 import 'package:flutter_eco_mode_example/extensions.dart';
 import 'package:flutter_eco_mode_example/results.dart';
 
@@ -15,11 +14,19 @@ class LowEndDevicePage extends StatefulWidget {
 
 class _LowEndDevicePageState extends State<LowEndDevicePage> {
   late Future<DeviceRange?> deviceRange;
+  late Future<int?> totalMemory;
 
   @override
   void initState() {
     super.initState();
-    deviceRange = widget.ecoMode.getDeviceRange();
+    totalMemory = widget.ecoMode.getTotalMemory()
+      ..then((memory) {
+        debugPrint('[LowEndDevicePage] Total memory: $memory');
+      });
+    deviceRange = widget.ecoMode.getDeviceRange()
+      ..then((range) {
+        debugPrint('[LowEndDevicePage] DeviceRange: $range');
+      });
   }
 
   @override
@@ -28,7 +35,7 @@ class _LowEndDevicePageState extends State<LowEndDevicePage> {
       [
         ResultLine(
           label: 'Total memory',
-          future: widget.ecoMode.getTotalMemory,
+          future: () => totalMemory,
         ),
         ResultLine(
           label: 'Device range score',

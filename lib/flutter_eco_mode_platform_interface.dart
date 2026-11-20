@@ -1,5 +1,4 @@
 import 'package:flutter_eco_mode/flutter_eco_mode.dart';
-import 'package:flutter_eco_mode/messages.g.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 /// The interface that implementations of flutter_eco_mode must implement.
@@ -13,7 +12,7 @@ abstract class FlutterEcoModePlatform extends PlatformInterface {
 
   /// The default instance of [FlutterEcoModePlatform] to use.
   ///
-  /// Defaults to [MethodChannelFlutterEcoMode].
+  /// Defaults to [FlutterEcoMode].
   static FlutterEcoModePlatform get instance => _instance;
 
   /// Platform-specific implementations should set this with their own
@@ -24,26 +23,59 @@ abstract class FlutterEcoModePlatform extends PlatformInterface {
     _instance = instance;
   }
 
-
   // USED: Total memory is used by DevicePerformance
   /// Return the total RAM.
-  Future<int?> getTotalMemory();
+  Future<int?> getTotalMemory() {
+    throw UnimplementedError('getTotalMemory() has not been implemented.');
+  }
 
   // USED: Device range is used by DevicePerformance
   /// Return the eco range.
-  Future<DeviceRange?> getDeviceRange();
+  Future<DeviceRange?> getDeviceRange() {
+    throw UnimplementedError('getDeviceRange() has not been implemented.');
+  }
 }
 
 class DeviceRange {
-  double score;
-  DeviceEcoRange range;
-  bool isLowEndDevice;
+  final double score;
+  final DeviceEcoRange range;
+  final bool isLowEndDevice;
 
-  DeviceRange({
+  const DeviceRange({
     required this.score,
     required this.range,
-    this.isLowEndDevice = false,
-  });
+    bool? isLowEndDevice,
+  }) : isLowEndDevice = isLowEndDevice ?? (range == DeviceEcoRange.lowEnd);
+
+  DeviceRange copyWith({
+    double? score,
+    DeviceEcoRange? range,
+    bool? isLowEndDevice,
+  }) {
+    final nextRange = range ?? this.range;
+    return DeviceRange(
+      score: score ?? this.score,
+      range: nextRange,
+      isLowEndDevice: isLowEndDevice ??
+          (range != null ? nextRange == DeviceEcoRange.lowEnd : this.isLowEndDevice),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is DeviceRange &&
+        other.score == score &&
+        other.range == range &&
+        other.isLowEndDevice == isLowEndDevice;
+  }
+
+  @override
+  int get hashCode => Object.hash(score, range, isLowEndDevice);
+
+  @override
+  String toString() =>
+      'DeviceRange(score: $score, range: $range, isLowEndDevice: $isLowEndDevice)';
 }
 
 enum DeviceEcoRange { lowEnd, midRange, highEnd }

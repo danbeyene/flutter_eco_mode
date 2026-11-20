@@ -1,7 +1,7 @@
 import 'dart:collection';
 
 /// @internal
-/// Provides [mapNotNull] extension method on [Iterable].
+/// Provides [mapIndexed] extension method on [Iterable].
 extension MapNotNullIterableExtension<T> on Iterable<T> {
   /// @internal
   /// Maps each element and its index to a new value.

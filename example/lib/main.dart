@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_eco_mode/flutter_eco_mode.dart';
 import 'package:flutter_eco_mode_example/low_end_device/low_end_device_page.dart';
-import 'package:flutter_eco_mode_example/wrapper_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -28,13 +27,13 @@ class MyApp extends StatelessWidget {
               elevation: 5,
               shadowColor: Colors.grey,
               minimumSize: const Size(250, 50),
-              textStyle: const TextStyle(fontSize: 25),
+              textStyle: const TextStyle(fontSize: 22),
             ),
           ),
         ),
         home: Scaffold(
           appBar: AppBar(
-            title: const Text('Example'),
+            title: const Text('Flutter Eco Mode Example'),
           ),
           body: const _MyApp(),
         ),
@@ -49,34 +48,61 @@ class _MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<_MyApp> {
-  late FlutterEcoMode plugin;
+  late final FlutterEcoMode plugin;
+  int _refreshGeneration = 0;
 
   @override
   void initState() {
     super.initState();
     plugin = FlutterEcoMode();
+    _logEcoModeInfo();
   }
 
-  @override
-  void dispose() {
-    super.dispose();
+  Future<void> _logEcoModeInfo() async {
+    debugPrint('--- FlutterEcoMode API Inspection ---');
+    debugPrint(
+      'Thresholds -> minScoreLowEndDevice: $minScoreLowEndDevice, '
+      'minScoreMidRangeDevice: $minScoreMidRangeDevice',
+    );
+
+    final totalMemory = await plugin.getTotalMemory();
+    debugPrint('getTotalMemory(): $totalMemory bytes');
+
+    final deviceRange = await plugin.getDeviceRange();
+    debugPrint('getDeviceRange(): $deviceRange');
+    if (deviceRange != null) {
+      debugPrint(
+        '  score: ${deviceRange.score}, '
+        'range: ${deviceRange.range.name}, '
+        'isLowEndDevice: ${deviceRange.isLowEndDevice}',
+      );
+    }
+    debugPrint('-------------------------------------');
+  }
+
+  void _refresh() {
+    setState(() {
+      _refreshGeneration++;
+    });
+    _logEcoModeInfo();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Center(
+    return Padding(
+      padding: const EdgeInsets.all(12.0),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          TextButton(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (BuildContext context) => WrapperPage(
-                    LowEndDevicePage(plugin),
-                    title: "Low End Device"),
-              ),
+          Expanded(
+            child: LowEndDevicePage(
+              plugin,
+              key: ValueKey<int>(_refreshGeneration),
             ),
-            child: const Text("Low End Device"),
+          ),
+          const SizedBox(height: 12),
+          TextButton(
+            onPressed: _refresh,
+            child: const Text('Refresh Device Info'),
           ),
         ],
       ),
