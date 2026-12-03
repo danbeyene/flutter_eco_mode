@@ -1,3 +1,9 @@
+## 0.1.6
+
+> Remove unused Android permissions from plugin manifest
+
+- **FIX**: Remove unused `ACCESS_FINE_LOCATION`, `ACCESS_NETWORK_STATE`, and `READ_BASIC_PHONE_STATE` permissions from `android/src/main/AndroidManifest.xml` so host apps do not inherit unnecessary Play Store location/phone-state declarations.
+
 ## 0.1.5
 
 > Fix iOS eco score calculation, harden public API & stream utilities, and expand test coverage
